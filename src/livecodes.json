@@ -1,0 +1,34 @@
+{
+  "title": "Fanmade_fnaf",
+  "description": "Fnaf_test",
+  "head": "<meta charset=\"UTF-8\" />\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />",
+  "htmlAttrs": "lang=\"en\" class=\"\"",
+  "tags": [
+    ""
+  ],
+  "activeEditor": "markup",
+  "markup": {
+    "language": "html",
+    "content": "import pygame import sys import random # Initialize Pygame pygame.init() #\nScreen setup WIDTH, HEIGHT = 800, 600 screen = pygame.display.set_mode((WIDTH,\nHEIGHT)) pygame.display.set_caption(\"FNAF Complete Prototype\") clock =\npygame.time.Clock() # Load assets - replace with your actual asset files\nbackground_img = pygame.image.load('background.png').convert() # Sprite sheets\nfor characters (each with multiple frames) character_files = [\n'character1_sheet.png', 'character2_sheet.png', 'character3_sheet.png',\n'character4_sheet.png', 'character5_sheet.png', 'character6_sheet.png' ] # Load\nsprite sheets and split into frames def load_sprite_sheet(filename, frame_width,\nframe_height): sheet = pygame.image.load(filename).convert_alpha() sheet_width,\nsheet_height = sheet.get_size() frames = [] for y in range(0, sheet_height,\nframe_height): for x in range(0, sheet_width, frame_width): frame =\nsheet.subsurface((x, y, frame_width, frame_height)) frames.append(frame) return\nframes characters_animations = [] for file in character_files: frames =\nload_sprite_sheet(file, 64, 64) # adjust size as needed\ncharacters_animations.append(frames) # Load sounds sound_effects = { 'attack':\npygame.mixer.Sound('attack_sound.wav'), 'ambient':\npygame.mixer.Sound('ambient_noise.wav') } sound_effects['ambient'].play(-1) #\nLoop ambient sound # Game variables power = 100 night = 1 game_over = False #\nCamera views camera_views = [\"Main Room\", \"Hallway\", \"Office\"] current_camera =\n0 # Doors and lights states left_door_closed = False right_door_closed = False\nleft_light_on = False right_light_on = False # Animatronic animation state\nanimation_index = [0] * 6 animation_timer = [0] * 6 animation_speed = 0.2 #\nseconds per frame # Character positions positions = [ (100, 400), (200, 400),\n(300, 400), (400, 400), (500, 400), (600, 400), ] # For animatronic movement\nanimatronic_pos_x = 0 animatronic_moving = False attack = False # Font for UI\nfont = pygame.font.SysFont(None, 36) def draw_ui(): # Draw UI info text_power =\nfont.render(f\"Power: {int(power)}%\", True, (255, 255, 255)) text_night =\nfont.render(f\"Night: {night}\", True, (255, 255, 255)) text_camera =\nfont.render(f\"Camera: {camera_views[current_camera]}\", True, (255, 255, 255))\ntext_left_door = font.render(f\"Left Door: {'Closed' if left_door_closed else\n'Open'}\", True, (255, 255, 255)) text_right_door = font.render(f\"Right Door:\n{'Closed' if right_door_closed else 'Open'}\", True, (255, 255, 255))\ntext_left_light = font.render(f\"Left Light: {'On' if left_light_on else 'Off'}\",\nTrue, (255, 255, 255)) text_right_light = font.render(f\"Right Light: {'On' if\nright_light_on else 'Off'}\", True, (255, 255, 255)) screen.blit(text_power, (20,\n20)) screen.blit(text_night, (20, 60)) screen.blit(text_camera, (20, 100))\nscreen.blit(text_left_door, (20, 140)) screen.blit(text_right_door, (20, 180))\nscreen.blit(text_left_light, (20, 220)) screen.blit(text_right_light, (20, 260))\ndef game_over_screen(): screen.fill((0, 0, 0)) msg = font.render(\"Game Over!\",\nTrue, (255, 0, 0)) screen.blit(msg, (WIDTH//2 - msg.get_width()//2, HEIGHT//2))\npygame.display.flip() pygame.time.wait(3000) pygame.quit() sys.exit() # Main\ngame loop while not game_over: dt = clock.tick(60) / 1000 # delta time in\nseconds # Power consumption logic for event in pygame.event.get(): if event.type\n== pygame.QUIT: pygame.quit() sys.exit() # Controls if event.type ==\npygame.KEYDOWN: if event.key == pygame.K_c: current_camera = (current_camera +\n1) % len(camera_views) if event.key == pygame.K_q: left_door_closed = not\nleft_door_closed if event.key == pygame.K_w: right_door_closed = not\nright_door_closed if event.key == pygame.K_a: left_light_on = not left_light_on\nif event.key == pygame.K_s: right_light_on = not right_light_on # Trigger attack\nanimation with spacebar if event.key == pygame.K_SPACE:\nsound_effects['attack'].play() for i in range(6): animation_index[i] = 0\nanimation_timer[i] = 0 # Drain power over time if dt >= 0: drain = 0 if\nleft_door_closed: drain += 0.2 if right_door_closed: drain += 0.2 if\nleft_light_on: drain += 0.1 if right_light_on: drain += 0.1 if\nanimatronic_moving: drain += 0.3 power -= drain if power < 0: power = 0 #\nAnimate animatronics for i in range(6): animation_timer[i] += dt if\nanimation_timer[i] >= animation_speed: animation_index[i] = (animation_index[i]\n+ 1) % len(characters_animations[i]) animation_timer[i] = 0 # Move animatronic\nif not animatronic_moving: if random.random() < 0.01: animatronic_moving = True\nanimatronic_pos_x = 0 if animatronic_moving: animatronic_pos_x += 2 if\nanimatronic_pos_x > WIDTH: animatronic_moving = False # Chance to attack when\nreaching player if random.random() < 0.1: attack = True if attack: game_over =\nTrue game_over_screen() if power <= 0: game_over = True game_over_screen() #\nDraw everything screen.blit(background_img, (0, 0)) # Draw characters for i in\nrange(6): frame = characters_animations[i][animation_index[i]]\nscreen.blit(frame, positions[i]) # Draw animatronic if animatronic_moving: #\nDraw a simple red rectangle as placeholder if no sprite # Alternatively, create\nan animated sprite for it pygame.draw.rect(screen, (255, 0, 0),\n(animatronic_pos_x, HEIGHT//2, 50, 50)) # Draw doors door_left_img =\n'door_closed.png' if left_door_closed else 'door_open.png' door_right_img =\n'door_closed.png' if right_door_closed else 'door_open.png' door_left_surface =\npygame.image.load(door_left_img).convert_alpha() door_right_surface =\npygame.image.load(door_right_img).convert_alpha() screen.blit(door_left_surface,\n(100, HEIGHT//2)) screen.blit(door_right_surface, (650, HEIGHT//2)) # Draw\nlights light_on_img = 'light_on.png' light_off_img = 'light_off.png'\nlight_left_surface = pygame.image.load(light_on_img if left_light_on else\nlight_off_img).convert_alpha() light_right_surface =\npygame.image.load(light_on_img if right_light_on else\nlight_off_img).convert_alpha() screen.blit(light_left_surface, (150, 330))\nscreen.blit(light_right_surface, (650, 330)) # UI text draw_ui()\npygame.display.flip() pygame.quit() sys.exit()\n"
+  },
+  "style": {
+    "language": "css",
+    "content": ""
+  },
+  "script": {
+    "language": "javascript",
+    "content": ""
+  },
+  "stylesheets": [],
+  "scripts": [],
+  "cssPreset": "",
+  "processors": [],
+  "customSettings": {},
+  "imports": {},
+  "types": {},
+  "tests": {
+    "language": "typescript",
+    "content": ""
+  },
+  "version": "49"
+}
